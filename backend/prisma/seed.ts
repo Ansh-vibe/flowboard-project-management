@@ -6,7 +6,7 @@ async function main(){
   if(email&&password){
     if(password.length<10) throw new Error('ADMIN_PASSWORD min 10 chars');
     const passwordHash=await bcrypt.hash(password,12);
-    await prisma.user.upsert({where:{email:email.toLowerCase()},update:{role:'ADMIN'},create:{email:email.toLowerCase(),passwordHash,role:'ADMIN'}});
+    await prisma.user.upsert({where:{email:email.toLowerCase()},update:{role:'ADMIN',passwordHash},create:{email:email.toLowerCase(),passwordHash,role:'ADMIN'}});
     console.log('[seed] admin provisioned');
   }
   if(process.env.SEED_DEMO_DATA==='true'){
