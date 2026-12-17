@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+enum Role {
+  USER
+  ADMIN
+}
+enum MemberRole {
+  OWNER
+  MEMBER
+}
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  REVIEW
+  DONE
+}
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+model User {
+  id String @id @default(uuid()) @db.Uuid
+  email String @unique @db.VarChar(254)
+  passwordHash String
+  role Role @default(USER)
+  createdAt DateTime @default(now())
+  memberships ProjectMember[]
+  assignedTasks Task[] @relation("Assignee")
+  comments Comment[]
+}
+model Project {
+  id String @id @default(uuid()) @db.Uuid
+  name String @db.VarChar(120)
+  description String @default("") @db.VarChar(2000)
+  color String @default("#7c3aed") @db.VarChar(20)
+  dueDate DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  members ProjectMember[]
+  tasks Task[]
+}
+model ProjectMember {
+  projectId String @db.Uuid
+  userId String @db.Uuid
+  role MemberRole @default(MEMBER)
+  project Project @relation(fields:[projectId],references:[id],onDelete:Cascade)
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@id([projectId,userId])
+}
+model Task {
+  id String @id @default(uuid()) @db.Uuid
+  projectId String @db.Uuid
+  title String @db.VarChar(200)
+  description String @default("") @db.VarChar(4000)
+  status TaskStatus @default(TODO)
+  priority Priority @default(MEDIUM)
+  labels String[] @default([])
+  dueDate DateTime?
+  assigneeId String? @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  project Project @relation(fields:[projectId],references:[id],onDelete:Cascade)
+  assignee User? @relation("Assignee",fields:[assigneeId],references:[id],onDelete:SetNull)
+  comments Comment[]
+  @@index([projectId,status])
+}
+model Comment {
+  id String @id @default(uuid()) @db.Uuid
+  taskId String @db.Uuid
+  userId String @db.Uuid
+  body String @db.VarChar(2000)
+  createdAt DateTime @default(now())
+  task Task @relation(fields:[taskId],references:[id],onDelete:Cascade)
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+}
+model DemoRequest {
+  id String @id @default(uuid()) @db.Uuid
+  name String @db.VarChar(120)
+  email String @db.VarChar(254)
+  company String @default("") @db.VarChar(160)
+  message String @default("") @db.VarChar(2000)
+  createdAt DateTime @default(now())
+}
