@@ -70,3 +70,8 @@ tests and verification were produced in an AI-assisted session and checked by
 running lint, typecheck, builds, unit tests and a live local PostgreSQL
 smoke test. Original AI session exports should be added under `prompts/`
 before assessment submission; none are fabricated here.
+
+## Live deployment
+
+- Web: https://flowboard-web-bice.vercel.app
+- API: https://flowboard-api-psi.vercel.app/api/health
